@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'appointments')}">
+
+<body>
+
+  <h2>Расписание приёмов</h2>
+
+  <form method="get" th:action="@{/appointments/schedule}" class="form-inline" style="margin-bottom: 20px;">
+    <label>Дата:&nbsp;</label>
+    <input type="date" name="date" th:value="${selectedDate}" class="form-control" />
+    <label style="margin-left: 15px;">Ветеринар:&nbsp;</label>
+    <select name="vetId" class="form-control">
+      <option value="">-- все врачи --</option>
+      <option th:each="v : ${vets}" th:value="${v.id}" th:selected="${selectedVetId != null and selectedVetId == v.id}"
+        th:text="${v.firstName + ' ' + v.lastName}">Vet</option>
+    </select>
+    <button type="submit" class="btn btn-default" style="margin-left: 10px;">Показать</button>
+    <a th:href="@{/appointments}" class="btn btn-primary" style="margin-left: 10px;">Новая запись</a>
+  </form>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Время</th>
+        <th>Питомец</th>
+        <th>ID питомца</th>
+        <th>Врач</th>
+        <th>Действие</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="a : ${dayAppointments}">
+        <td th:text="${#temporals.format(a.startTime, 'HH:mm') + ' – ' + #temporals.format(a.endTime, 'HH:mm')}">09:00 – 09:30</td>
+        <td th:text="${a.pet.name}">Pet</td>
+        <td th:text="${a.pet.id}">ID</td>
+        <td th:text="${a.vet.firstName + ' ' + a.vet.lastName}">Vet</td>
+        <td>
+          <form th:action="@{/appointments/{id}/cancel(id=${a.id})}" method="post" style="display:inline;">
+            <input type="hidden" name="date" th:value="${selectedDate}" />
+            <input type="hidden" name="vetId" th:value="${selectedVetId}" />
+            <button type="submit" class="btn btn-sm btn-danger">Отменить</button>
+          </form>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(dayAppointments)}">
+        <td colspan="5">На выбранный день записей нет.</td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+
+</html>

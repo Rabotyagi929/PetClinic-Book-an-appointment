@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'appointments')}">
+
+<body>
+
+  <h2>Запись на приём</h2>
+
+  <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}" style="color: red; margin-bottom: 15px;">
+    Ошибка
+  </div>
+
+  <form th:object="${appointment}" class="form-horizontal" method="post" th:action="@{/appointments/new}">
+    <div class="form-group has-feedback">
+
+      <div class="form-group">
+        <label class="col-sm-2 control-label">Питомец</label>
+        <div class="col-sm-10">
+          <select name="petId" class="form-control" required>
+            <option value="">-- выберите питомца --</option>
+            <option th:each="p : ${pets}" th:value="${p.id}"
+              th:text="${p.name + ' (id=' + p.id + ')'}">Pet</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="col-sm-2 control-label">Ветеринар</label>
+        <div class="col-sm-10">
+          <select name="vetId" class="form-control" required>
+            <option value="">-- выберите ветеринара --</option>
+            <option th:each="v : ${vets}" th:value="${v.id}"
+              th:text="${v.firstName + ' ' + v.lastName}">Vet</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="col-sm-2 control-label">Дата</label>
+        <div class="col-sm-10">
+          <input type="date" name="date" class="form-control"
+            th:value="${selectedDate}" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="col-sm-2 control-label">Время начала</label>
+        <div class="col-sm-10">
+          <input type="time" name="time" class="form-control" step="1800" required />
+          <p class="help-block">Продолжительность приёма — 30 минут. Время не должно пересекаться с другими записями выбранного врача.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="col-sm-offset-2 col-sm-10">
+        <button class="btn btn-primary" type="submit">Записать</button>
+        <a class="btn btn-default" th:href="@{/appointments/schedule}">К расписанию</a>
+      </div>
+    </div>
+  </form>
+
+</body>
+
+</html>
